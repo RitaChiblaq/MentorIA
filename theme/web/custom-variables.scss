@@ -5,13 +5,45 @@ $form-input-style: default;
 $btn-bordered: false; // Default value false, set to true if you want this effect
 
 :root {
-  /* Brand Colors */
-  --brand-primary: #264ae5;
-  --brand-success: #16aa16;
-  --brand-warning: #cd8501;
-  --brand-danger: #EA3337;
-  --brand-default: color-mix(in srgb, var(--brand-primary) 10%, #e7e7e9);
-  --gray: #B8BABF;
+  /* Brand Colors – MENTOR IA, inspired by apple.com (WCAG AA on white) */
+  --brand-primary: #0071E3;
+  --brand-success: #1E7F3A;
+  --brand-warning: #B25000;
+  --brand-danger: #D70015;
+  --brand-default: #E8E8ED;
+  --gray: #86868B;
+
+  /* Surfaces & text – light gray canvas, white cards, near-black text */
+  --bg-color: #F5F5F7;
+  --bg-color-secondary: #FFFFFF;
+  --font-color-default: #1D1D1F;
+  --font-color-header: #1D1D1F;
+  --font-color-detail: #6E6E73;
+  --border-color-default: #D2D2D7;
+
+  /* Top bar – light, translucent, dark text (like apple.com) */
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+  --topbar-border-color: #D2D2D7;
+  --navtopbar-color: #1D1D1F;
+  --navtopbar-color-hover: #0071E3;
+  --navtopbar-color-active: #0071E3;
+  --navtopbar-bg-hover: transparent;
+  --navtopbar-bg-active: transparent;
+  --navbar-brand-name: #1D1D1F;
+  --m-header-bg: rgba(255, 255, 255, 0.92);
+  --m-header-color: #1D1D1F;
+  --sidebar-bg: #FFFFFF;
+
+  /* Shape & typography – large bold headlines, pill buttons, soft cards */
+  --font-family-base: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-weight-header: 700;
+  --font-size-h1: 44px;
+  --font-size-h2: 30px;
+  --border-radius-default: 12px;
+  --btn-border-radius: 980px;
+  --card-border-radius: 18px;
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --card-padding: 28px;
 
 //   /* Hover Color Variants */
 //   --brand-default-hover: var(--brand-default-100);

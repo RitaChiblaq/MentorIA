@@ -1,22 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8" />
-        <title>Login</title>
+        <title>MENTOR IA – Sign in</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
 
         {{themecss}} {{appicons}} {{manifest}} {{startupimages}}
     </head>
 
-    <body>
-        <div class="loginpage">
-            <div class="loginpage-left">
-                <div class="loginpage-image"></div>
-            </div>
-            <div class="loginpage-right">
-                <div class="loginpage-formwrapper">
+    <body class="mia-login-body">
+        <div class="mia-login">
+            <header class="mia-login-nav">
+                <span class="mia-login-brand">MENTOR&nbsp;IA</span>
+                <span class="mia-login-navtext">Your AI study mentor</span>
+            </header>
+
+            <main class="mia-login-main">
+                <section class="mia-login-hero">
+                    <p class="mia-login-eyebrow">Built for students</p>
+                    <h1 class="mia-login-title">Study smarter.<br />Stress less.</h1>
+                    <p class="mia-login-lead">
+                        MENTOR&nbsp;IA turns your courses, exam dates and free time into a personal study plan &ndash;
+                        and adapts it every time you learn.
+                    </p>
+                    <ul class="mia-login-features">
+                        <li><strong>Connect your calendar.</strong> Import your timetable once &ndash; deadlines and free time are added for you.</li>
+                        <li><strong>A plan that fits you.</strong> Prioritised by deadline, importance, difficulty and interest.</li>
+                        <li><strong>Stay on track.</strong> Report each session, see your progress and get daily reminders.</li>
+                    </ul>
+                    <p class="mia-login-privacy">Your name and personal data are never sent to an AI.</p>
+                </section>
+
+                <section class="mia-login-card">
                     <h2 id="loginHeader">Sign in</h2>
+                    <p class="mia-login-cardsub">Welcome back. Sign in to continue to your plan.</p>
                     <form id="loginForm" class="loginpage-form" autocomplete="off">
                         <div>
                             <div id="loginMessage" class="alert alert-danger"></div>
@@ -50,14 +68,14 @@
                                     <span class="glyphicon glyphicon-eye-close" id="passwordToggle"></span>
                                 </div>
                             </div>
-                            <button id="loginButton" type="submit" class="btn btn-success btn-lg">Sign in</button>
+                            <button id="loginButton" type="submit" class="btn btn-primary btn-lg mia-login-button">Sign in</button>
                         </div>
                     </form>
-                </div>
-            </div>
-            <div class="loginpage-logo">
-                <img src="logo.png" role="presentation" height="45" alt="" />
-            </div>
+                    <p class="mia-login-hint">New here? After signing in, MENTOR&nbsp;IA guides you through a short setup.</p>
+                </section>
+            </main>
+
+            <footer class="mia-login-footer">MENTOR IA &middot; HTW Berlin &times; USP/ESALQ</footer>
         </div>
 
         <script src="js/login_i18n.js?{{cachebust}}"></script>
