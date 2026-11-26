@@ -163,34 +163,74 @@ public class JA_StudyMaterials_Generate extends UserAction<java.lang.String>
 			+ "\"\"\"\n" + material + "\n\"\"\"";
 	}
 
-	private static final long[] RETRY_WAIT_MS = { 0L, 4000L, 10000L };
+	private static final long[] RETRY_WAIT_MS = { 0L, 5000L, 12000L };
 
-	/** Tries every active text model up to 3 times; returns null if all attempts fail. */
+	/**
+	 * Lighter Gemini models that are tried automatically when the configured model is overloaded (HTTP 503).
+	 * "-latest" aliases always point to the current free Flash / Flash-Lite model.
+	 */
+	private static final String[] FALLBACK_MODELS = { "gemini-flash-lite-latest", "gemini-flash-latest" };
+
+	/** Tries every active text model up to 3 times, then lighter fallback models; returns null if all fail. */
 	private static String askWithRetry(IContext ctx, List<IMendixObject> models, String prompt) {
 		for (IMendixObject m : models) {
 			genaicommons.proxies.DeployedModel model = genaicommons.proxies.DeployedModel.initialize(ctx, m);
 			for (int attempt = 0; attempt < RETRY_WAIT_MS.length; attempt++) {
-				try {
-					if (RETRY_WAIT_MS[attempt] > 0) {
-						Thread.sleep(RETRY_WAIT_MS[attempt]);
-					}
-					genaicommons.proxies.Response response =
-						genaicommons.proxies.microflows.Microflows.chatCompletions_WithoutHistory(ctx, model, prompt, null, null);
-					String answer = response == null ? null
-						: genaicommons.proxies.microflows.Microflows.response_GetModelResponseString(ctx, response);
-					if (answer != null && !answer.isBlank()) {
-						return answer;
-					}
-				} catch (InterruptedException ie) {
-					Thread.currentThread().interrupt();
+				if (attempt > 0 && !pause(RETRY_WAIT_MS[attempt])) {
 					return null;
-				} catch (Exception e) {
-					LOG.warn("AI attempt " + (attempt + 1) + " with model '" + model.getDisplayName() + "' failed: " + e.getMessage());
 				}
-				LOG.info("AI attempt " + (attempt + 1) + " with model '" + model.getDisplayName() + "' returned no answer");
+				String answer = askOnce(ctx, model, prompt, "attempt " + (attempt + 1));
+				if (answer != null) {
+					return answer;
+				}
 			}
 		}
+		// Configured model(s) busy: temporarily switch the first model to a lighter Gemini model.
+		// The change is only in memory (never committed) and is reset afterwards.
+		genaicommons.proxies.DeployedModel first = genaicommons.proxies.DeployedModel.initialize(ctx, models.get(0));
+		String original = first.getModel();
+		try {
+			for (String fallback : FALLBACK_MODELS) {
+				if (fallback.equalsIgnoreCase(original)) {
+					continue;
+				}
+				first.setModel(fallback);
+				String answer = askOnce(ctx, first, prompt, "fallback " + fallback);
+				if (answer != null) {
+					LOG.info("Answered by fallback model " + fallback + " because '" + original + "' was busy");
+					return answer;
+				}
+			}
+		} finally {
+			first.setModel(original);
+		}
 		return null;
+	}
+
+	private static String askOnce(IContext ctx, genaicommons.proxies.DeployedModel model, String prompt, String label) {
+		try {
+			genaicommons.proxies.Response response =
+				genaicommons.proxies.microflows.Microflows.chatCompletions_WithoutHistory(ctx, model, prompt, null, null);
+			String answer = response == null ? null
+				: genaicommons.proxies.microflows.Microflows.response_GetModelResponseString(ctx, response);
+			if (answer != null && !answer.isBlank()) {
+				return answer;
+			}
+			LOG.info("AI " + label + " with model '" + model.getModel() + "' returned no answer");
+		} catch (Exception e) {
+			LOG.warn("AI " + label + " with model '" + model.getModel() + "' failed: " + e.getMessage());
+		}
+		return null;
+	}
+
+	private static boolean pause(long ms) {
+		try {
+			Thread.sleep(ms);
+			return true;
+		} catch (InterruptedException ie) {
+			Thread.currentThread().interrupt();
+			return false;
+		}
 	}
 
 	private static void deleteOld(IContext ctx, IMendixObject doc, String entity, String association) throws Exception {
