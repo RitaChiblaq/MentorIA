@@ -49,43 +49,34 @@ public class JA_StudyMaterials_Generate extends UserAction<java.lang.String>
 		}
 		IMendixObject doc = document.getMendixObject();
 		try {
-			// 1) Extract text from the PDF
-			String text;
-			try (InputStream in = Core.getFileDocumentContent(ctx, doc)) {
-				byte[] bytes = in.readAllBytes();
-				try (PDDocument pdf = Loader.loadPDF(bytes)) {
-					text = new PDFTextStripper().getText(pdf);
+			long t0 = System.currentTimeMillis();
+			// 1) Lecture text, masked. Reused if it was already read once (saves time on "Generate again").
+			String masked = (String) doc.getValue(ctx, "MaskedText");
+			if (masked == null || masked.isBlank() || !masked.contains(myfirstmodule.impl.AIHelper.PAGE_MARKER)) {
+				String text = myfirstmodule.impl.AIHelper.extractPdfText(ctx, doc);
+				if (text == null) {
+					return "This file could not be read. Please upload a PDF with selectable text.";
 				}
-			} catch (Exception e) {
-				LOG.warn("Could not read PDF", e);
-				return "This file could not be read. Please upload a PDF with selectable text.";
+				if (text.length() < 200) {
+					return "This PDF contains almost no text (maybe it is a scan). Please upload a PDF with selectable text.";
+				}
+				if (text.length() > MAX_CHARS) {
+					text = text.substring(0, MAX_CHARS);
+				}
+				// 2) Mask personal data before anything is sent to the AI
+				masked = myfirstmodule.impl.AIHelper.mask(ctx, text);
 			}
-			text = text == null ? "" : text.replaceAll("[ \\t]+", " ").replaceAll("\\n{3,}", "\n\n").trim();
-			if (text.length() < 200) {
-				return "This PDF contains almost no text (maybe it is a scan). Please upload a PDF with selectable text.";
+			if (masked.length() > MAX_CHARS) {
+				masked = masked.substring(0, MAX_CHARS);
 			}
-			if (text.length() > MAX_CHARS) {
-				text = text.substring(0, MAX_CHARS);
-			}
-
-			// 2) Mask personal data before anything is sent to the AI
 			myfirstmodule.proxies.StudentProfile profile =
 				myfirstmodule.proxies.microflows.Microflows.sUB_StudentProfile_GetOrCreateForCurrentUser(ctx);
-			String masked = myfirstmodule.proxies.microflows.Microflows.sUB_AI_ScrubText(ctx, text, profile);
-			if (masked == null || masked.isBlank()) {
-				masked = text;
-			}
+			long t1 = System.currentTimeMillis();
 
-			// 3) Find the active text model (configured under "AI settings")
-			List<IMendixObject> models = Core.createXPathQuery(
-				"//GenAICommons.DeployedModel[IsActive = true()][OutputModality = 'Text']").execute(ctx);
-			if (models.isEmpty()) {
-				return "No AI model is configured yet. Open 'AI settings' and add an active model.";
-			}
-			// 4) Ask the model. Free Gemini models are sometimes overloaded (HTTP 503),
-			//    so retry with a pause and fall back to any other active model.
-			String prompt = buildPrompt(masked);
-			String answer = askWithRetry(ctx, models, prompt);
+			// 3) + 4) Ask the active model (retries and faster fallback models are handled in AIHelper)
+			String prompt = myfirstmodule.impl.AIHelper.profileHints(profile) + "\n" + buildPrompt(masked);
+			String answer = myfirstmodule.impl.AIHelper.ask(ctx, prompt);
+			LOG.info("Study materials: text " + (t1 - t0) + " ms, AI " + (System.currentTimeMillis() - t1) + " ms, input " + masked.length() + " chars");
 			if (answer == null || answer.isBlank()) {
 				return "Google's free AI is very busy right now. Please wait a minute and press the button again.";
 			}
@@ -99,6 +90,7 @@ public class JA_StudyMaterials_Generate extends UserAction<java.lang.String>
 				return "The AI answer had an unexpected format. Please press 'Generate again'.";
 			}
 
+			doc.setValue(ctx, "MaskedText", masked); // reused by the quiz chat (already masked)
 			doc.setValue(ctx, "MaterialsReady", true);
 			doc.setValue(ctx, "GeneratedOn", new Date());
 			Core.commit(ctx, doc);
@@ -136,11 +128,15 @@ public class JA_StudyMaterials_Generate extends UserAction<java.lang.String>
 
 	// BEGIN EXTRA CODE
 	private static final ILogNode LOG = Core.getLogger("StudyMaterials");
-	private static final int MAX_CHARS = 40000;
+	private static final int MAX_CHARS = 24000;
 
 	private static String buildPrompt(String material) {
 		return "You are a friendly university study mentor. Create study materials from the course material below.\n"
 			+ "Write in the SAME LANGUAGE as the course material. Only use facts from the material.\n"
+			+ "Focus ONLY on the subject matter that a student must understand for the exam (concepts, definitions, methods, examples).\n"
+			+ "IGNORE all organisational information: names of lecturers, professors or other people, contact data, lecture dates, rooms,\n"
+			+ "course numbers, grading, exam rules, literature lists and administrative notes. Never mention any person's name and never\n"
+			+ "create flashcards or quiz questions about such information.\n"
 			+ "Answer EXACTLY in this plain-text format, without markdown, bold text or extra comments:\n\n"
 			+ "===SUMMARY===\n"
 			+ "Write 3 short, friendly paragraphs (2 to 4 sentences each) that explain the most important ideas,\n"
@@ -157,7 +153,7 @@ public class JA_StudyMaterials_Generate extends UserAction<java.lang.String>
 			+ "C) option\n"
 			+ "D) option\n"
 			+ "ANSWER: one letter A, B, C or D\n"
-			+ "WHY: one sentence explaining the correct answer\n\n"
+			+ "WHY: one or two simple sentences that explain the logic behind the correct answer (never just 'the material says'), then the page, e.g. (Script p. 12)\n\n"
 			+ "(write 8 quiz questions in this format, separated by an empty line)\n\n"
 			+ "Course material (personal data was replaced by placeholders like [Name]):\n"
 			+ "\"\"\"\n" + material + "\n\"\"\"";

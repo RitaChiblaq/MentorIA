@@ -5,44 +5,56 @@ $form-input-style: default;
 $btn-bordered: false; // Default value false, set to true if you want this effect
 
 :root {
-  /* Brand Colors – MENTOR IA, inspired by apple.com (WCAG AA on white) */
-  --brand-primary: #0071E3;
-  --brand-success: #1E7F3A;
-  --brand-warning: #B25000;
-  --brand-danger: #D70015;
-  --brand-default: #E8E8ED;
-  --gray: #86868B;
+  /* MENTOR IA design: "Indigo Focus" – calm indigo, fresh teal accent, soft lavender canvas (WCAG AA on white) */
+  --brand-primary: #4F46E5;
+  --brand-info: #0D9488;
+  --brand-success: #15803D;
+  --brand-warning: #B45309;
+  --brand-danger: #E11D48;
+  --brand-default: #EEF0F6;
+  --gray: #9CA3AF;
 
-  /* Surfaces & text – light gray canvas, white cards, near-black text */
-  --bg-color: #F5F5F7;
+  /* Surfaces & text */
+  --bg-color: #F6F6FB;
   --bg-color-secondary: #FFFFFF;
-  --font-color-default: #1D1D1F;
-  --font-color-header: #1D1D1F;
-  --font-color-detail: #6E6E73;
-  --border-color-default: #D2D2D7;
+  --font-color-default: #1F2937;
+  --font-color-header: #111827;
+  --font-color-detail: #6B7280;
+  --border-color-default: #E5E7EB;
 
-  /* Top bar – light, translucent, dark text (like apple.com) */
-  --topbar-bg: rgba(255, 255, 255, 0.85);
-  --topbar-border-color: #D2D2D7;
-  --navtopbar-color: #1D1D1F;
-  --navtopbar-color-hover: #0071E3;
-  --navtopbar-color-active: #0071E3;
-  --navtopbar-bg-hover: transparent;
-  --navtopbar-bg-active: transparent;
-  --navbar-brand-name: #1D1D1F;
-  --m-header-bg: rgba(255, 255, 255, 0.92);
-  --m-header-color: #1D1D1F;
+  /* Top bar – white, indigo highlight for the current page */
+  --topbar-bg: #FFFFFF;
+  --topbar-border-color: #ECECF3;
+  --navtopbar-color: #374151;
+  --navtopbar-color-hover: #4F46E5;
+  --navtopbar-color-active: #4F46E5;
+  --navtopbar-bg-hover: #EEF2FF;
+  --navtopbar-bg-active: #EEF2FF;
+  /* Side menu (menu button): dark text on white, indigo for the selected page */
+  --navigation-color: #374151;
+  --navigation-color-hover: #4F46E5;
+  --navigation-color-active: #4F46E5;
+  --navigation-bg: #FFFFFF;
+  --navigation-bg-hover: #F6F6FB;
+  --navigation-bg-active: #EEF2FF;
+  --navsidebar-bg: #FFFFFF;
+  --navsidebar-bg-hover: #F6F6FB;
+  --navsidebar-bg-active: #EEF2FF;
+  --navsidebar-sub-bg: #FFFFFF;
+  --navbar-brand-name: #111827;
+  --m-header-bg: #FFFFFF;
+  --m-header-color: #111827;
   --sidebar-bg: #FFFFFF;
 
-  /* Shape & typography – large bold headlines, pill buttons, soft cards */
-  --font-family-base: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Shape & typography – Inter, rounded cards, soft indigo shadows */
+  --font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-weight-header: 700;
-  --font-size-h1: 44px;
-  --font-size-h2: 30px;
+  --font-size-h1: 40px;
+  --font-size-h2: 28px;
   --border-radius-default: 12px;
-  --btn-border-radius: 980px;
-  --card-border-radius: 18px;
-  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --btn-border-radius: 12px;
+  --card-border-radius: 20px;
+  --card-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 24px rgba(79, 70, 229, 0.06);
   --card-padding: 28px;
 
 //   /* Hover Color Variants */

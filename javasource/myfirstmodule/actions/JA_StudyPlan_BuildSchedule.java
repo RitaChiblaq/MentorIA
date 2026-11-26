@@ -86,18 +86,50 @@ public class JA_StudyPlan_BuildSchedule extends UserAction<java.lang.Long>
 		Map<IMendixObject, Integer> methodTurn = new HashMap<>();
 		List<IMendixObject> items = new ArrayList<>();
 
+		// --- Sessions that stay (today's sessions, moved sessions, done ones) ---
+		// They use up free time on their day, and new blocks start after them.
+		Map<String, Double> dayUsed = new HashMap<>();
+		Map<String, Date> dayLatestEnd = new HashMap<>();
+		List<IMendixObject> existing = Core.createXPathQuery(
+			"//MyFirstModule.StudyPlanItem[MyFirstModule.StudyPlan_StudyPlanItem = $plan]"
+			+ "[PlannedDate >= '[%BeginOfCurrentDay%]'][PlannedDate < '[%BeginOfCurrentDay%] + 15 * [%DayLength%]']")
+			.setVariable("plan", plan.getMendixObject().getId().toLong()).execute(ctx);
+		for (IMendixObject e : existing) {
+			Date start = (Date) e.getValue(ctx, "PlannedDate");
+			if (start == null) continue;
+			BigDecimal hBd = (BigDecimal) e.getValue(ctx, "PlannedHours");
+			double h = hBd == null ? 0 : hBd.doubleValue();
+			String key = localDayKey(start, tz);
+			dayUsed.merge(key, h, Double::sum);
+			Date end = new Date(start.getTime() + Math.round(h * 3600000));
+			Date prev = dayLatestEnd.get(key);
+			if (prev == null || end.after(prev)) dayLatestEnd.put(key, end);
+			Object courseId = e.getValue(ctx, "MyFirstModule.Course_StudyPlanItem");
+			for (IMendixObject c : courses) {
+				if (c.getId().equals(courseId)) planned.merge(c, h, Double::sum);
+			}
+		}
+
 		for (IMendixObject day : days) {
 			Date dayDate = (Date) day.getValue(ctx, "Date");
 			BigDecimal freeBd = (BigDecimal) day.getValue(ctx, "FreeHours");
 			double free = freeBd == null ? 0 : freeBd.doubleValue();
-			double cap = Math.min(free, MAX_HOURS_PER_DAY);
+			String dayKey = utcDayKey(dayDate);
+			double used = dayUsed.getOrDefault(dayKey, 0.0);
+			double cap = Math.min(free, MAX_HOURS_PER_DAY) - used;
 
 			String weekKey = weekKey(dayDate);
+			weekUsed.merge(weekKey, used, Double::sum);
 			if (weeklyGoal > 0) {
 				cap = Math.min(cap, weeklyGoal - weekUsed.getOrDefault(weekKey, 0.0));
 			}
 
 			Calendar slot = slotStart(dayDate, startHour, tz);
+			Date latest = dayLatestEnd.get(dayKey);
+			if (latest != null && latest.after(slot.getTime())) {
+				slot.setTime(latest);
+				slot.add(Calendar.MINUTE, 15);
+			}
 			IMendixObject lastCourse = null;
 			int blocks = 0;
 			while (cap >= 0.25 && blocks < MAX_BLOCKS_PER_DAY) {
@@ -132,6 +164,7 @@ public class JA_StudyPlan_BuildSchedule extends UserAction<java.lang.Long>
 			Core.commit(ctx, items);
 		}
 		LOG.info("Weekly plan built: " + items.size() + " sessions for " + courses.size() + " courses on " + days.size() + " free days");
+		syncPlanToN8n(ctx, plan.getMendixObject(), profile, tz);
 		return (long) items.size();
 		// END USER CODE
 	}
@@ -151,6 +184,70 @@ public class JA_StudyPlan_BuildSchedule extends UserAction<java.lang.Long>
 	private static final double MAX_HOURS_PER_DAY = 5.0;
 	private static final int MAX_BLOCKS_PER_DAY = 6;
 	private static final long DAY_MS = 24L * 60 * 60 * 1000;
+
+	/**
+	 * Sends the sessions of the next 14 days to n8n, so the Telegram bot can send one calm
+	 * message in the morning and a reminder in the evening. Failures never break the plan.
+	 */
+	private static void syncPlanToN8n(IContext ctx, IMendixObject planObj, myfirstmodule.proxies.StudentProfile profile, TimeZone tz) {
+		try {
+			String url = (String) Core.getConfiguration().getConstantValue("MyFirstModule.N8nPlanSyncWebhookUrl");
+			String code = profile.getStudentCode();
+			if (url == null || url.isBlank() || code == null || code.isBlank()) return;
+			List<IMendixObject> sessions = Core.createXPathQuery(
+				"//MyFirstModule.StudyPlanItem[MyFirstModule.StudyPlan_StudyPlanItem = $plan]"
+				+ "[PlannedDate >= '[%BeginOfCurrentDay%]'][PlannedDate < '[%BeginOfCurrentDay%] + 14 * [%DayLength%]']")
+				.setVariable("plan", planObj.getId().toLong())
+				.addSort("PlannedDate", true)
+				.execute(ctx);
+			java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("yyyy-MM-dd");
+			java.text.SimpleDateFormat time = new java.text.SimpleDateFormat("HH:mm");
+			day.setTimeZone(tz);
+			time.setTimeZone(tz);
+			StringBuilder json = new StringBuilder();
+			json.append("{\"code\":\"").append(esc(code)).append("\",\"timezone\":\"").append(esc(tz.getID())).append("\",\"sessions\":[");
+			boolean first = true;
+			for (IMendixObject s : sessions) {
+				Date d = (Date) s.getValue(ctx, "PlannedDate");
+				if (d == null) continue;
+				BigDecimal h = (BigDecimal) s.getValue(ctx, "PlannedHours");
+				Object status = s.getValue(ctx, "Status");
+				String topic = (String) s.getValue(ctx, "Topic");
+				if (!first) json.append(",");
+				first = false;
+				json.append("{\"date\":\"").append(day.format(d))
+					.append("\",\"time\":\"").append(time.format(d))
+					.append("\",\"course\":\"").append(esc(topic == null ? "" : topic))
+					.append("\",\"hours\":").append(h == null ? "0" : h.stripTrailingZeros().toPlainString())
+					.append(",\"status\":\"").append(status == null ? "Planned" : status.toString()).append("\"}");
+			}
+			json.append("]}");
+			java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+				.connectTimeout(java.time.Duration.ofSeconds(5)).build();
+			java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+				.timeout(java.time.Duration.ofSeconds(8))
+				.header("Content-Type", "application/json")
+				.POST(java.net.http.HttpRequest.BodyPublishers.ofString(json.toString(), java.nio.charset.StandardCharsets.UTF_8))
+				.build();
+			// fire and forget, so the student never waits for n8n
+			client.sendAsync(req, java.net.http.HttpResponse.BodyHandlers.discarding())
+				.thenAccept(r -> LOG.info("Plan sent to n8n: HTTP " + r.statusCode()))
+				.exceptionally(ex -> { LOG.warn("Plan sync to n8n failed: " + ex.getMessage()); return null; });
+		} catch (Exception e) {
+			LOG.warn("Plan sync to n8n failed: " + e.getMessage());
+		}
+	}
+
+	private static String esc(String v) {
+		StringBuilder b = new StringBuilder();
+		for (char c : v.toCharArray()) {
+			if (c == '"' || c == '\\') b.append('\\').append(c);
+			else if (c == '\n') b.append("\\n");
+			else if (c < 0x20) b.append(' ');
+			else b.append(c);
+		}
+		return b.toString();
+	}
 
 	private static double sessionHours(myfirstmodule.proxies.SessionLength s) {
 		if (s == null) return 1.0;
@@ -201,6 +298,18 @@ public class JA_StudyPlan_BuildSchedule extends UserAction<java.lang.Long>
 		local.clear();
 		local.set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH), hour, 0, 0);
 		return local;
+	}
+
+	private static String utcDayKey(Date utcDay) {
+		Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+		c.setTime(utcDay);
+		return c.get(Calendar.YEAR) + "-" + c.get(Calendar.DAY_OF_YEAR);
+	}
+
+	private static String localDayKey(Date moment, TimeZone tz) {
+		Calendar c = Calendar.getInstance(tz);
+		c.setTime(moment);
+		return c.get(Calendar.YEAR) + "-" + c.get(Calendar.DAY_OF_YEAR);
 	}
 
 	private static String weekKey(Date utcDay) {

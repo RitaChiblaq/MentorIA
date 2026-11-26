@@ -1,8 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import "custom-variables";
 @import "theme-dark";
 @import "theme-neutral";
 
-/* ===== MENTOR IA – apple.com inspired look ===== */
+/* ===== MENTOR IA – "Indigo Focus" design ===== */
 body {
     -webkit-font-smoothing: antialiased;
     letter-spacing: -0.01em;
@@ -66,99 +67,260 @@ h1, h2, h3 {
 .mia-chip {
     display: inline-block;
     padding: 4px 12px;
-    border-radius: 980px;
-    background: #E8E8ED;
-    color: #1D1D1F;
+    border-radius: 12px;
+    background: #EEF0F6;
+    color: #111827;
     font-size: 13px;
     font-weight: 600;
 }
 
 /* ===== Study materials: summary, flashcards, quiz ===== */
 .mia-hidden { display: none !important; }
-.mia-summary { white-space: pre-line; font-size: 19px; line-height: 1.7; color: #1D1D1F; letter-spacing: -0.005em;
-    background: #F5F5F7; border-radius: 18px; padding: 28px 32px; margin-top: 8px; }
+.mia-summary { white-space: pre-line; font-size: 19px; line-height: 1.7; color: #111827; letter-spacing: -0.005em;
+    background: #F6F6FB; border-radius: 18px; padding: 28px 32px; margin-top: 8px; }
 .mia-summary::first-line { font-weight: 600; }
 /* List of uploaded PDFs */
 .mia-file-row { display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 16px 20px; border: 1px solid #E5E5EA; border-radius: 16px; background: #FFFFFF; margin-bottom: 10px; }
-.mia-file-name { font-size: 17px; font-weight: 600; color: #1D1D1F; }
-.mia-file-status-ready { font-size: 13px; font-weight: 600; color: #1E7F3A; }
-.mia-file-status-new { font-size: 13px; font-weight: 600; color: #6E6E73; }
-.mia-option { font-size: 17px; padding: 12px 16px; margin: 0 0 8px; border: 1px solid #D2D2D7; border-radius: 14px; background: #FFFFFF; }
+    padding: 16px 20px; border: 1px solid #ECECF3; border-radius: 16px; background: #FFFFFF; margin-bottom: 10px; }
+.mia-file-name { font-size: 17px; font-weight: 600; color: #111827; }
+.mia-file-status-ready { font-size: 13px; font-weight: 600; color: #15803D; }
+.mia-file-status-new { font-size: 13px; font-weight: 600; color: #6B7280; }
+.mia-option { font-size: 17px; padding: 12px 16px; margin: 0 0 8px; border: 1px solid #E5E7EB; border-radius: 14px; background: #FFFFFF; }
 .mia-option-letter { font-weight: 700; color: var(--brand-primary); margin-right: 8px; }
-.mia-feedback-ok { padding: 14px 18px; border-radius: 14px; background: #E8F5EC; color: #1E7F3A; font-weight: 600; margin-top: 12px; }
-.mia-feedback-bad { padding: 14px 18px; border-radius: 14px; background: #FDECEE; color: #D70015; font-weight: 600; margin-top: 12px; }
+.mia-feedback-ok { padding: 14px 18px; border-radius: 14px; background: #DCFCE7; color: #15803D; font-weight: 600; margin-top: 12px; }
+.mia-feedback-bad { padding: 14px 18px; border-radius: 14px; background: #FFE4E6; color: #E11D48; font-weight: 600; margin-top: 12px; }
 .mia-flashcard { min-height: 180px; display: flex; align-items: center; justify-content: center; text-align: center;
     font-size: 26px; font-weight: 700; letter-spacing: -0.02em; padding: 32px; border-radius: 22px;
-    background: linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 100%); border: 1px solid #E5E5EA; margin: 16px 0; }
-.mia-flashcard-back { font-size: 19px; line-height: 1.5; padding: 20px 24px; border-radius: 18px; background: #F0F6FF; color: #1D1D1F; margin-bottom: 8px; }
+    background: linear-gradient(180deg, #FFFFFF 0%, #F6F6FB 100%); border: 1px solid #ECECF3; margin: 16px 0; }
+.mia-flashcard-back { font-size: 19px; line-height: 1.5; padding: 20px 24px; border-radius: 18px; background: #EEF2FF; color: #111827; margin-bottom: 8px; }
+
+/* ===== My courses & progress ===== */
+.mia-course-list > ul { padding: 0; }
+.mia-course-list > ul > li { border: none !important; padding: 0 !important; background: transparent !important; }
+.mia-course-card { background: #FFFFFF; border-radius: 18px; padding: 24px 28px; margin-bottom: 16px; box-shadow: var(--card-shadow); }
+.mia-course-card h3 { margin: 0; }
+.mia-course-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+.mia-stat { background: #F6F6FB; border-radius: 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: #111827; }
+.mia-chip-warn { background: #FEF3C7; color: #B45309; }
+.mia-chip-ok { background: #DCFCE7; color: #15803D; }
+.mia-course-rate { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 12px; }
+.mia-course-rate .form-group { margin-bottom: 0; }
+
+/* Mock exam review */
+.mia-review-item { background: #FFFFFF; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; border-left: 5px solid #E5E7EB; box-shadow: var(--card-shadow); }
+.mia-review-ok { border-left-color: #15803D; }
+.mia-review-bad { border-left-color: #E11D48; }
+
+/* ===== Top navigation: clearly visible menu ===== */
+.region-topbar .mx-navbar > .mx-navbar-item > a,
+.region-topbar .navbar-nav > li > a {
+    font-size: 15px; font-weight: 600; color: #111827 !important;
+    padding: 8px 16px; margin: 0 3px; border-radius: 12px; transition: background 0.15s, color 0.15s;
+}
+.region-topbar .mx-navbar > .mx-navbar-item > a:hover,
+.region-topbar .navbar-nav > li > a:hover { background: #EEF2FF; color: var(--brand-primary) !important; }
+/* Selected tab: light blue pill with blue text (never white on white) */
+.region-topbar .mx-navbar > .mx-navbar-item.active > a,
+.region-topbar .mx-navbar > .mx-navbar-item.active > a:hover,
+.region-topbar .mx-navbar > .mx-navbar-item.active > a:focus,
+.region-topbar .navbar-nav > li.active > a,
+.region-topbar .navbar-nav > li.active > a:hover,
+.region-topbar .navbar-nav > li.active > a:focus {
+    background: #EEF2FF !important; color: var(--brand-primary) !important; box-shadow: inset 0 0 0 1px #C7D2FE;
+}
+.region-topbar .mx-navbar > .mx-navbar-item.active,
+.region-topbar .navbar-nav > li.active { background: transparent !important; }
+.region-topbar .mx-navbar > .mx-navbar-item.active > a .glyphicon { color: var(--brand-primary) !important; }
+.region-topbar .mx-navbar > .mx-navbar-item > a .glyphicon,
+.region-topbar .mx-navbar > .mx-navbar-item > a .mx-icon-lined { margin-right: 6px; }
+/* Menu button on small screens (opens the side menu) */
+.region-topbar .toggle-btn, .region-topbar .mx-scrollcontainer-open-right,
+.region-topbar [class*="toggle"] > .glyphicon { color: var(--brand-primary) !important; font-size: 22px; }
+/* Side menu (opened with the ☰ button): dark text on white, selected item light blue */
+.region-sidebar, .region-sidebar .mx-navigationtree, .region-sidebar .mx-navigationtree .navbar-inner {
+    background: #FFFFFF !important;
+}
+.region-sidebar .mx-navigationtree li, .region-sidebar .mx-navigationtree .mx-navigationtree-has-items {
+    background: transparent !important;
+}
+.region-sidebar .mx-navigationtree a, .region-sidebar .mx-navigationtree .navbar-inner a {
+    font-size: 17px; font-weight: 600; padding: 14px 20px; margin: 4px 12px; border-radius: 12px;
+    color: #111827 !important; background: transparent !important; opacity: 1 !important;
+}
+.region-sidebar .mx-navigationtree a .glyphicon, .region-sidebar .mx-navigationtree a .mx-icon-lined {
+    color: #6B7280 !important; margin-right: 10px;
+}
+.region-sidebar .mx-navigationtree a:hover { background: #F6F6FB !important; color: var(--brand-primary) !important; }
+.region-sidebar .mx-navigationtree li.active > a, .region-sidebar .mx-navigationtree a.active,
+.region-sidebar .mx-navigationtree .active > a, .region-sidebar .mx-navigationtree li.active > a:hover {
+    background: #EEF2FF !important; color: var(--brand-primary) !important;
+}
+.region-sidebar .mx-navigationtree li.active > a .glyphicon, .region-sidebar .mx-navigationtree .active > a .glyphicon {
+    color: var(--brand-primary) !important;
+}
+
+/* Course list in onboarding: labels above the fields so "Importance", "Difficulty", "Interest" are fully visible */
+.mia-course-row .form-group { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 8px; }
+.mia-course-row .form-group > .control-label {
+    width: 100% !important; max-width: none !important; flex: 0 0 auto !important;
+    padding: 0 !important; margin-bottom: 4px; text-align: left; white-space: nowrap; overflow: visible; font-size: 13px;
+}
+.mia-course-row .form-group > div, .mia-course-row .form-group > .col-sm-9, .mia-course-row .form-group > [class*="col-"] {
+    width: 100% !important; max-width: none !important; flex: 0 0 auto !important; padding: 0 !important;
+}
+
+/* Quiz chat ("Ask MENTOR IA") */
+.mia-chat { margin-top: 28px; padding: 20px 24px; border-radius: 18px; background: #F6F6FB; }
+.mia-chat-list .mx-listview > ul, .mia-chat-list > ul { padding: 0; margin: 0 0 12px; }
+.mia-chat-list li { border: none !important; padding: 0 !important; background: transparent !important; display: flex; }
+.mia-chat-list .mx-listview-empty { display: none; }
+.mia-chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; margin: 4px 0; font-size: 15px; line-height: 1.45; white-space: pre-line; }
+.mia-chat-student { margin-left: auto; background: var(--brand-primary); color: #FFFFFF; border-bottom-right-radius: 4px; }
+.mia-chat-mentor { margin-right: auto; background: #FFFFFF; color: #111827; border: 1px solid #ECECF3; border-bottom-left-radius: 4px; }
+
+/* Quick course rating card on the session page */
+.mia-rating-card { background: #EEF2FF; border-radius: 18px; padding: 20px 24px; margin-bottom: 24px; }
 
 /* ===== Exam alerts ("Coming up") ===== */
 .mia-alerts { margin-bottom: 20px; }
 .mia-alerts .mx-listview-empty { display: none; }
-.mia-alert { padding: 14px 18px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5EA;
-    font-size: 16px; font-weight: 600; color: #1D1D1F; margin-bottom: 8px; }
+.mia-alert { padding: 14px 18px; border-radius: 14px; background: #FFFFFF; border: 1px solid #ECECF3;
+    font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 8px; }
 .mia-alert::before { content: "\23F0  "; }
-.mia-alert-urgent { background: #FFF4E5; border-color: #FFD8A8; color: #B25000; }
+.mia-alert-urgent { background: #FEF3C7; border-color: #FDE68A; color: #B45309; }
 
 /* ===== Weekly calendar ===== */
 .mia-calendar { background: var(--bg-color-secondary); border-radius: 18px; padding: 24px; box-shadow: var(--card-shadow); margin-bottom: 24px; }
 .mia-week > ul { display: grid !important; grid-template-columns: repeat(7, minmax(130px, 1fr)); gap: 10px; padding: 0; overflow-x: auto; }
 .mia-week > ul > li { width: auto !important; border: none !important; padding: 0 !important; background: transparent !important; }
 .mia-week .mx-listview-empty { display: none; }
-.mia-day { background: #F5F5F7; border-radius: 14px; padding: 12px; min-height: 160px; height: 100%; }
-.mia-day-today { background: #EAF3FF; box-shadow: inset 0 0 0 2px var(--brand-primary); }
-.mia-day-label { font-size: 14px; font-weight: 700; color: #1D1D1F; text-transform: uppercase; letter-spacing: 0.02em; }
-.mia-day-meta { font-size: 12px; color: #6E6E73; margin: 2px 0 8px; display: block; }
+.mia-day { background: #F6F6FB; border-radius: 14px; padding: 12px; min-height: 160px; height: 100%; }
+.mia-day-today { background: #EEF2FF; box-shadow: inset 0 0 0 2px var(--brand-primary); }
+.mia-day-label { font-size: 14px; font-weight: 700; color: #111827; text-transform: uppercase; letter-spacing: 0.02em; }
+.mia-day-meta { font-size: 12px; color: #6B7280; margin: 2px 0 8px; display: block; }
 .mia-day .mx-listview > ul { padding: 0; margin: 0; }
 .mia-day .mx-listview > ul > li { border: none !important; padding: 0 !important; background: transparent !important; }
 .mia-day .mx-listview-empty { display: none; }
 .mia-session { background: #FFFFFF; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; border-left: 4px solid var(--brand-primary); cursor: pointer; }
 .mia-session:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-.mia-session-done { border-left-color: #1E7F3A; opacity: 0.7; }
-.mia-session-missed { border-left-color: #D70015; opacity: 0.6; }
+.mia-session-done { border-left-color: #15803D; opacity: 0.7; }
+.mia-session-missed { border-left-color: #E11D48; opacity: 0.6; }
 .mia-session-time { font-size: 12px; font-weight: 700; color: var(--brand-primary); display: block; }
-.mia-session-title { font-size: 13px; font-weight: 600; color: #1D1D1F; line-height: 1.3; display: block; }
-.mia-session-hours { font-size: 12px; color: #6E6E73; display: block; }
+.mia-session-title { font-size: 13px; font-weight: 600; color: #111827; line-height: 1.3; display: block; }
+.mia-session-hours { font-size: 12px; color: #6B7280; display: block; }
 @media (max-width: 900px) {
     .mia-week > ul { grid-template-columns: 1fr; }
     .mia-day { min-height: 0; }
 }
 
 /* ===== Welcome / sign-in screen (login.html) ===== */
-.mia-login-body { background: #F5F5F7; margin: 0; }
-.mia-login { min-height: 100vh; display: flex; flex-direction: column; color: #1D1D1F;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.mia-login-body { background: #F6F6FB; margin: 0; }
+.mia-login { min-height: 100vh; display: flex; flex-direction: column; color: #111827;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
 .mia-login-nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 40px;
     background: rgba(255,255,255,0.85); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid #D2D2D7; }
+    border-bottom: 1px solid #E5E7EB; }
 .mia-login-brand { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
-.mia-login-navtext { font-size: 13px; color: #6E6E73; }
+.mia-login-navtext { font-size: 13px; color: #6B7280; }
 .mia-login-main { flex: 1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center;
     max-width: 1120px; width: 100%; margin: 0 auto; padding: 64px 40px; box-sizing: border-box; }
-.mia-login-eyebrow { color: #0071E3; font-weight: 600; font-size: 17px; margin: 0 0 8px; }
-.mia-login-title { font-size: 64px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; margin: 0 0 20px; color: #1D1D1F; }
-.mia-login-lead { font-size: 21px; line-height: 1.4; color: #6E6E73; margin: 0 0 28px; max-width: 560px; }
+.mia-login-eyebrow { color: #4F46E5; font-weight: 600; font-size: 17px; margin: 0 0 8px; }
+.mia-login-title { font-size: 64px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; margin: 0 0 20px; color: #111827; }
+.mia-login-lead { font-size: 21px; line-height: 1.4; color: #6B7280; margin: 0 0 28px; max-width: 560px; }
 .mia-login-features { list-style: none; padding: 0; margin: 0 0 24px; }
-.mia-login-features li { font-size: 17px; line-height: 1.45; padding: 10px 0; border-top: 1px solid #E5E5EA; color: #424245; }
-.mia-login-features li strong { color: #1D1D1F; }
-.mia-login-privacy { font-size: 14px; color: #6E6E73; margin: 0; }
+.mia-login-features li { font-size: 17px; line-height: 1.45; padding: 10px 0; border-top: 1px solid #ECECF3; color: #374151; }
+.mia-login-features li strong { color: #111827; }
+.mia-login-privacy { font-size: 14px; color: #6B7280; margin: 0; }
 .mia-login-card { background: #FFFFFF; border-radius: 22px; padding: 40px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
-.mia-login-card h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; color: #1D1D1F; }
-.mia-login-cardsub { color: #6E6E73; font-size: 15px; margin: 0 0 24px; }
-.mia-login-card .form-control { height: 48px; border-radius: 12px; border: 1px solid #D2D2D7; font-size: 17px; padding: 0 44px 0 14px; }
-.mia-login-card .form-control:focus { border-color: #0071E3; box-shadow: 0 0 0 4px rgba(0,113,227,0.15); }
-.mia-login-card .control-label { font-size: 14px; font-weight: 600; color: #1D1D1F; }
+.mia-login-card h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; color: #111827; }
+.mia-login-cardsub { color: #6B7280; font-size: 15px; margin: 0 0 24px; }
+.mia-login-card .form-control { height: 48px; border-radius: 12px; border: 1px solid #E5E7EB; font-size: 17px; padding: 0 44px 0 14px; }
+.mia-login-card .form-control:focus { border-color: #4F46E5; box-shadow: 0 0 0 4px rgba(79,70,229,0.15); }
+.mia-login-card .control-label { font-size: 14px; font-weight: 600; color: #111827; }
 .mia-login-card .inputwrapper { position: relative; }
-.mia-login-card .inputwrapper .glyphicon { position: absolute; right: 14px; top: 15px; color: #86868B; }
-.mia-login-button { width: 100%; height: 50px; border-radius: 980px; font-size: 17px; font-weight: 600;
-    background: #0071E3; border-color: #0071E3; color: #FFFFFF; margin-top: 8px; }
-.mia-login-button:hover { background: #0077ED; border-color: #0077ED; }
+.mia-login-card .inputwrapper .glyphicon { position: absolute; right: 14px; top: 15px; color: #9CA3AF; }
+.mia-login-button { width: 100%; height: 50px; border-radius: 12px; font-size: 17px; font-weight: 600;
+    background: #4F46E5; border-color: #4F46E5; color: #FFFFFF; margin-top: 8px; }
+.mia-login-button:hover { background: #4338CA; border-color: #4338CA; }
 .mia-login-card #loginMessage:empty { display: none; }
-.mia-login-hint { font-size: 13px; color: #6E6E73; margin: 18px 0 0; text-align: center; }
-.mia-login-footer { text-align: center; font-size: 12px; color: #86868B; padding: 20px; }
+.mia-login-hint { font-size: 13px; color: #6B7280; margin: 18px 0 0; text-align: center; }
+.mia-login-footer { text-align: center; font-size: 12px; color: #9CA3AF; padding: 20px; }
 @media (max-width: 900px) {
     .mia-login-main { grid-template-columns: 1fr; gap: 32px; padding: 32px 20px; }
     .mia-login-title { font-size: 44px; }
     .mia-login-nav { padding: 12px 20px; }
 }
+
+/* ===== App brand in the top bar: MENTOR IA icon + name instead of the Mendix logo ===== */
+.region-topbar .navbar-brand .mx-image-viewer img { display: none !important; }
+.region-topbar .navbar-brand .mx-image-viewer { display: flex !important; align-items: center; gap: 10px; }
+.region-topbar .navbar-brand .mx-image-viewer::before {
+    content: ""; width: 34px; height: 34px; flex: 0 0 34px;
+    background: url("resources/mentor-ia-logo.svg") center / contain no-repeat;
+}
+.region-topbar .navbar-brand .mx-image-viewer::after {
+    content: "MENTOR IA"; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: #111827; white-space: nowrap;
+}
+
+/* ===== No side menu on normal screens: the tabs are already in the top bar ===== */
+@media (min-width: 576px) {
+    .region-topbar .toggle-btn, .region-topbar .mx-name-sidebarToggle3 { display: none !important; }
+    .region-sidebar { display: none !important; }
+}
+
+/* ===== "Indigo Focus" finishing touches ===== */
+body { font-family: var(--font-family-base); background: var(--bg-color); color: var(--font-color-default); letter-spacing: -0.005em; }
+h1, h2, h3, h4 { color: var(--font-color-header); letter-spacing: -0.02em; }
+
+/* Hero: soft indigo -> lavender gradient with a subtle glow */
+.mia-hero {
+    background: radial-gradient(1200px 300px at 0% 0%, rgba(99, 102, 241, 0.18), transparent 60%),
+                linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 55%, #FFFFFF 100%);
+    border: 1px solid #E0E7FF; border-radius: 24px; padding: 40px;
+}
+.mia-display { font-weight: 800; letter-spacing: -0.035em; color: #111827; }
+
+/* Eyebrow becomes a small pill label */
+.mia-eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: #4F46E5; background: #EEF2FF; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+}
+
+/* Wizard / detail cards: white with a thin indigo accent on top */
+.mia-wizard { border-radius: 24px; border: 1px solid #ECECF3; box-shadow: var(--card-shadow); position: relative; overflow: hidden; }
+.mia-wizard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+    background: linear-gradient(90deg, #4F46E5, #7C3AED 50%, #0D9488); }
+
+/* Buttons */
+.btn { border-radius: 12px; font-weight: 600; transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: #4F46E5; border-color: #4F46E5; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25); }
+.btn-primary:hover, .btn-primary:focus { background: #4338CA; border-color: #4338CA; }
+.btn-info { background: #0D9488; border-color: #0D9488; color: #FFFFFF; }
+.btn-info:hover, .btn-info:focus { background: #0F766E; border-color: #0F766E; color: #FFFFFF; }
+.btn-default { background: #FFFFFF; border: 1px solid #E5E7EB; color: #374151; }
+.btn-default:hover { background: #F6F6FB; border-color: #C7D2FE; color: #4F46E5; }
+.btn-link, a { color: #4F46E5; }
+
+/* Form fields */
+.form-control { border-radius: 10px; border-color: #E5E7EB; }
+.form-control:focus { border-color: #4F46E5; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12); }
+.radio input[type="radio"]:checked, input[type="radio"]:checked { accent-color: #4F46E5; }
+
+/* Cards in lists */
+.mia-course-card, .mia-review-item, .mia-file-row { border: 1px solid #ECECF3; }
+.mia-course-card:hover, .mia-file-row:hover { box-shadow: 0 10px 30px rgba(79, 70, 229, 0.10); }
+
+/* Topbar: white with soft shadow instead of a hard line */
+.region-topbar { background: #FFFFFF !important; border-bottom: 1px solid #ECECF3; box-shadow: 0 1px 12px rgba(17, 24, 39, 0.04); }
+
+/* Calendar & sessions use the new accents */
+.mia-day-today { background: #EEF2FF; box-shadow: inset 0 0 0 2px #4F46E5; }
+.mia-session { border-left-color: #4F46E5; }
+.mia-chat-student { background: linear-gradient(135deg, #4F46E5, #6D28D9); }
+
+/* Welcome / sign-in page: indigo gradient headline */
+.mia-login-title { background: linear-gradient(135deg, #111827 30%, #4F46E5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mia-login-body { background: radial-gradient(900px 400px at 10% 0%, rgba(99, 102, 241, 0.14), transparent 60%), #F6F6FB; }
+.mia-login-brand { display: inline-flex; align-items: center; gap: 10px; }
+.mia-login-logo { width: 32px; height: 32px; }
